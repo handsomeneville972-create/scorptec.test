@@ -1,0 +1,35 @@
+CHICHO image credits
+====================
+
+Product, animal and farm lifestyle photos were sourced from Pexels under the
+Pexels License (free to use, no attribution required):
+
+- rooster.jpg          https://www.pexels.com/photo/14526405/
+- chickens.jpg         https://www.pexels.com/photo/5649238/
+- broiler.jpg          https://www.pexels.com/photo/12995535/
+- goats.jpg            https://www.pexels.com/photo/5953800/
+- goat-kid.jpg         https://www.pexels.com/photo/9733333/
+- ducks.jpg            https://www.pexels.com/photo/10606964/
+- turkey.jpg           https://www.pexels.com/photo/13931845/
+- turkey-dressed.jpg   https://www.pexels.com/photo/14560071/
+- eggs.jpg             https://www.pexels.com/photo/10111498/
+- chicks.jpg           https://www.pexels.com/photo/10895597/
+- dressed-chicken.jpg  https://www.pexels.com/photo/10842246/
+- chicken-cuts.jpg     https://www.pexels.com/photo/12381147/
+- goat-meat.jpg        https://www.pexels.com/photo/9609849/
+- hub.jpg              https://www.pexels.com/photo/3049057/
+- farmer2.jpg          https://www.pexels.com/photo/27038743/
+- farmer3.jpg          https://www.pexels.com/photo/29006128/
+
+Additional credits (Wikimedia Commons, CC BY-SA 4.0):
+
+- weigh.jpg and farmer4.jpg — "A farmer waiting her chicken to monitor
+  their growth" by Emmanuel Ssekaggo, via Wiki Loves Africa 2025.
+  https://commons.wikimedia.org/wiki/File:A_farmer_waiting_her_chicken_to_monitor_their_growth.jpg
+  License: https://creativecommons.org/licenses/by-sa/4.0/
+  Modifications: farmer4.jpg is cropped to a square and resized from the
+  original (the adapted image remains under CC BY-SA 4.0); weigh.jpg is
+  the original file.
+
+Brand marks (chicho-logo.png, chicho-emblem.png, chicho-wordmark.png and the
+favicon/PWA icons) are supplied CHICHO brand assets.

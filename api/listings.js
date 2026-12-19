@@ -1,4 +1,5 @@
-import supabase from './db-client.js';
+import supabase, { hasSupabase } from './db-client.js';
+import demo from './_demo-data.js';
 
 const SPECIES = ['CHICHO', 'GIGO', 'DIDO', 'TITO', 'EGGS', 'CHICKS', 'CUTS'];
 
@@ -33,6 +34,19 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+
+  if (!hasSupabase) {
+    if (req.method === 'GET') return res.status(200).json(demo.getListings());
+    if (req.method === 'POST') {
+      const r = demo.createListing(req.body || {});
+      return res.status(r.status).json(r.body);
+    }
+    if (req.method === 'DELETE') {
+      const r = demo.deleteListing(req.query.id || (req.body && req.body.id));
+      return res.status(r.status).json(r.body);
+    }
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
     if (req.method === 'GET') {

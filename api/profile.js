@@ -1,4 +1,5 @@
-import supabase from './db-client.js';
+import supabase, { hasSupabase } from './db-client.js';
+import demo from './_demo-data.js';
 
 const mapStore = (s) => s ? {
   id: s.id, slug: s.slug, name: s.name, ownerName: s.owner_name, county: s.county, location: s.location,
@@ -17,6 +18,15 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+
+  if (!hasSupabase) {
+    if (req.method === 'GET') return res.status(200).json(demo.getProfile());
+    if (req.method === 'PUT') {
+      const r = demo.updateProfile(req.body || {});
+      return res.status(r.status).json(r.body);
+    }
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
     if (req.method === 'GET') {

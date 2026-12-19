@@ -1,4 +1,5 @@
-import supabase from './db-client.js';
+import supabase, { hasSupabase } from './db-client.js';
+import demo from './_demo-data.js';
 
 const HUBS = ['Kiambu hub', 'Ruiru hub', 'Thika hub', 'Limuru hub', 'Naivasha hub', 'Kajiado hub', 'Athi River hub'];
 const BUYER_TYPES = ['Occasion', 'Broker', 'Hotel & Large Buyer', 'Home'];
@@ -64,6 +65,26 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+
+  if (!hasSupabase) {
+    if (req.method === 'GET') {
+      const id = Number(req.query.id);
+      if (id) {
+        const r = demo.getOrder(id);
+        return res.status(r.status).json(r.body);
+      }
+      return res.status(200).json(demo.getOrders());
+    }
+    if (req.method === 'POST') {
+      const r = demo.createOrder(req.body || {});
+      return res.status(r.status).json(r.body);
+    }
+    if (req.method === 'PUT') {
+      const r = demo.updateOrder(req.body || {});
+      return res.status(r.status).json(r.body);
+    }
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
     if (req.method === 'GET') {

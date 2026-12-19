@@ -1,5 +1,5 @@
 /* CHICHO service worker — offline shell for the marketplace PWA. */
-const CACHE = 'chicho-shell-v2';
+const CACHE = 'chicho-shell-v3';
 const CORE = ['/', '/manifest.webmanifest', '/favicon.ico', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
