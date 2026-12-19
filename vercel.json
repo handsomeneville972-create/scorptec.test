@@ -1,0 +1,9 @@
+{
+  "installCommand": "npm install --ignore-scripts",
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/|images/|icons/|favicon[^/]*|manifest\\.webmanifest|sw\\.js|robots\\.txt).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
