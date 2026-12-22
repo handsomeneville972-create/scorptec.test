@@ -8,7 +8,6 @@ import { ROOMS } from '../lib/catalog';
 import { kes, timeAgo } from '../lib/format';
 import type { Message, PricePoint, PriceReport } from '../lib/types';
 import PriceChart from '../components/PriceChart';
-import ProductCard from '../components/ProductCard';
 import { ErrorCard, Spinner } from '../components/ui';
 
 const REPORT_SPECIES: Array<{ species: string; unit: string; hint: string }> = [
@@ -22,7 +21,7 @@ const REPORT_SPECIES: Array<{ species: string; unit: string; hint: string }> = [
 
 export default function Live() {
   const [searchParams] = useSearchParams();
-  const { listings, profile } = useShop();
+  const { profile } = useShop();
   const { notify } = useToast();
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -77,7 +76,6 @@ export default function Live() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [room, roomMsgs.length]);
 
-  const flashDeals = useMemo(() => listings.filter((l) => l.flash).slice(0, 8), [listings]);
 
   const postMessage = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -140,22 +138,15 @@ export default function Live() {
         </span>
         <h1 className="font-display text-[32px] font-extrabold uppercase leading-none tracking-wide">CHICHO Live Floor</h1>
         <p className="text-[13px] text-[#CFC4A8]">
-          Today's hub prices, live deals, and the yard talking — farmers, vets, brokers, hotels.
+          Today's hub prices and the yard talking — farmers, vets, brokers, hotels.
         </p>
         <span className="ml-auto hidden items-center gap-1.5 text-xs font-semibold text-[#CFC4A8] sm:flex">
           <MessageCircle size={15} className="text-gold-bright" /> {messages.length} messages on the board
         </span>
       </div>
 
-      {/* LIVE DEALS */}
-      <div className="no-scrollbar mt-3 flex gap-2.5 overflow-x-auto pb-1" aria-label="Live deals">
-        {flashDeals.map((l) => (
-          <ProductCard key={l.id} l={l} compact />
-        ))}
-      </div>
-
       {loading ? (
-        <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <div className="skeleton h-[460px] w-full rounded-lg" />
           <div className="skeleton h-[460px] w-full rounded-lg" />
         </div>
@@ -165,7 +156,7 @@ export default function Live() {
         </div>
       ) : (
         <>
-          <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             {/* PRICE INDEX */}
             <section className="rounded-lg bg-white p-4 shadow-sm" aria-label="Live price chart">
               <PriceChart points={points} />
@@ -176,11 +167,21 @@ export default function Live() {
             </section>
 
             {/* CHAT */}
-            <section className="flex flex-col rounded-lg bg-white p-4 shadow-sm" aria-label="Community chat">
-              <h2 className="flex items-center gap-2 font-display text-xl font-extrabold uppercase tracking-wide">
-                <MessageCircle size={18} className="text-gold-dark" /> The yard talks
-              </h2>
-              <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Chat rooms">
+            <section className="flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-line" aria-label="Community chat">
+              <div className="flex items-center gap-2 border-b border-line bg-night px-4 py-3">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="live-dot absolute inline-flex h-full w-full rounded-full bg-gold-bright" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold-bright" />
+                </span>
+                <h2 className="font-display text-lg font-extrabold uppercase tracking-wide text-[#F3EAD2]">
+                  The yard talks
+                </h2>
+                <span className="ml-auto font-mono text-[11px] font-bold tnum text-gold-bright">
+                  {roomMsgs.length} in {ROOMS.find((r) => r.id === room)?.label ?? room}
+                </span>
+              </div>
+
+              <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-b border-line bg-bone/60 px-3 py-2.5" role="tablist" aria-label="Chat rooms">
                 {ROOMS.map((r) => {
                   const count = messages.filter((m) => m.room === r.id).length;
                   return (
@@ -190,57 +191,77 @@ export default function Live() {
                       role="tab"
                       aria-selected={room === r.id}
                       onClick={() => setRoom(r.id)}
-                      className={`shrink-0 rounded-full px-4 py-1.5 text-[13px] font-bold transition ${
-                        room === r.id ? 'bg-night text-gold-bright' : 'bg-bone text-dim hover:text-gold-dark'
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition ${
+                        room === r.id
+                          ? 'bg-night text-gold-bright shadow-sm'
+                          : 'bg-white/70 text-dim ring-1 ring-line hover:text-gold-dark'
                       }`}
                     >
-                      {r.label} <span className="ml-0.5 font-mono text-[11px] opacity-70">{count}</span>
+                      {r.label}
+                      <span className="ml-1 font-mono text-[10px] opacity-70 tnum">{count}</span>
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-[11px] text-dim">{ROOMS.find((r) => r.id === room)?.sub}</p>
+              <p className="border-b border-line/60 bg-bone/40 px-4 py-1.5 text-[11px] text-dim">
+                {ROOMS.find((r) => r.id === room)?.sub}
+              </p>
 
-              <div ref={chatRef} className="mt-2 min-h-[16rem] max-h-[24rem] flex-1 overflow-y-auto pr-1" aria-live="polite">
+              <div ref={chatRef} className="min-h-[16rem] max-h-[26rem] flex-1 space-y-1 overflow-y-auto bg-[#FDFBF5] px-3 py-2" aria-live="polite">
                 {roomMsgs.length === 0 ? (
-                  <p className="py-12 text-center text-sm text-dim">Quiet in {room} today. Say the first word.</p>
+                  <div className="flex h-40 flex-col items-center justify-center gap-1.5 text-center">
+                    <MessageCircle size={22} className="text-faint" />
+                    <p className="text-sm text-dim">Quiet in {room} today. Say the first word.</p>
+                  </div>
                 ) : (
-                  roomMsgs.map((m) => (
-                    <article key={m.id} className="flex gap-2.5 border-b border-line/60 py-3 last:border-0">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-xs font-extrabold text-gold-dark">
-                        {m.name.charAt(0).toUpperCase()}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs text-dim">
-                          <span className="font-bold text-ink">{m.name}</span> · {m.place} ·{' '}
-                          <span className="font-mono tnum">{m.time}</span>
-                        </p>
-                        <p className="mt-0.5 text-[13px] leading-relaxed [overflow-wrap:anywhere]">{m.text}</p>
-                      </div>
-                    </article>
-                  ))
+                  roomMsgs.map((m, i) => {
+                    const prev = roomMsgs[i - 1];
+                    const grouped = prev && prev.name === m.name && prev.place === m.place;
+                    return (
+                      <article key={m.id} className={`flex gap-2.5 ${grouped ? 'pt-0.5' : 'pt-2.5'} first:pt-1`}>
+                        {grouped ? (
+                          <span className="w-8 shrink-0" />
+                        ) : (
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-night text-xs font-extrabold text-gold-bright ring-1 ring-gold/40">
+                            {m.name.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <div className={`min-w-0 flex-1 rounded-xl border border-line/70 bg-white px-3 py-1.5 ${grouped ? 'rounded-tl-sm' : ''}`}>
+                          {!grouped && (
+                            <p className="flex flex-wrap items-baseline gap-x-1.5 text-[11px] text-dim">
+                              <span className="font-bold text-ink">{m.name}</span>
+                              <span className="text-faint">·</span>
+                              <span>{m.place}</span>
+                              <span className="ml-auto font-mono text-[10px] tnum text-faint">{m.time}</span>
+                            </p>
+                          )}
+                          <p className="text-[13px] leading-relaxed [overflow-wrap:anywhere]">{m.text}</p>
+                        </div>
+                      </article>
+                    );
+                  })
                 )}
               </div>
 
-              <form onSubmit={postMessage} className="mt-3 grid gap-2 sm:grid-cols-[130px_1fr_auto]">
+              <form onSubmit={postMessage} className="grid gap-2 border-t border-line bg-bone/50 p-3 sm:grid-cols-[120px_1fr_auto]">
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
                   aria-label="Your name"
-                  className="rounded-full border border-line px-3.5 py-2.5 text-[13px]"
+                  className="rounded-full border border-line bg-white px-3.5 py-2.5 text-[13px]"
                 />
                 <input
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={`Message ${ROOMS.find((r) => r.id === room)?.label ?? room}…`}
                   aria-label="Message"
-                  className="min-w-0 rounded-full border border-line px-3.5 py-2.5 text-[13px]"
+                  className="min-w-0 rounded-full border border-line bg-white px-3.5 py-2.5 text-[13px]"
                 />
                 <button
                   type="submit"
                   disabled={!text.trim() || posting}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gold px-5 py-2.5 text-[13px] font-extrabold text-black transition hover:bg-gold-bright disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-night px-5 py-2.5 text-[13px] font-extrabold text-gold-bright transition hover:bg-night2 disabled:opacity-40"
                 >
                   {posting ? <Spinner className="h-3 w-3" /> : <Send size={14} />} Post
                 </button>
