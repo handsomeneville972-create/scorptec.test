@@ -33,7 +33,7 @@ function niceStep(range: number, target = 5) {
   return step * mag;
 }
 
-export default function PriceChart({ points }: { points: PricePoint[] }) {
+export default function PriceChart({ points, series: controlledSeries, onSeriesChange }: { points: PricePoint[]; series?: string; onSeriesChange?: (id: string) => void }) {
   const seriesList = useMemo(() => {
     const seen = new Map<string, { id: string; label: string; unit: string }>();
     points.forEach((p) => {
@@ -51,7 +51,12 @@ export default function PriceChart({ points }: { points: PricePoint[] }) {
     return m;
   }, [points, seriesList]);
 
-  const [series, setSeries] = useState('broiler');
+  const [internalSeries, setInternalSeries] = useState('broiler');
+  const series = controlledSeries ?? internalSeries;
+  const setSeries = (id: string) => {
+    if (onSeriesChange) onSeriesChange(id);
+    else setInternalSeries(id);
+  };
   const [days, setDays] = useState(30);
   const [hover, setHover] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);

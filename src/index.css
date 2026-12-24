@@ -97,6 +97,18 @@ body {
   animation: shimmer 1.4s infinite;
 }
 
+@keyframes tickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  animation: tickerScroll 55s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .live-dot { animation: none; }
+}
+
 input[type="range"] {
   accent-color: var(--color-gold);
 }
